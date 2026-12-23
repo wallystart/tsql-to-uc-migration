@@ -1,0 +1,16 @@
+schema_name,table_name,column_id,column_name,data_type,is_nullable,is_primary_key,collation_name
+dbo,DailyBoroughSummary,1,TripDate,DATE,NO,YES,
+dbo,DailyBoroughSummary,2,Borough,VARCHAR(20),NO,YES,SQL_Latin1_General_CP1_CI_AS
+dbo,DailyBoroughSummary,3,Trips,INT,NO,NO,
+dbo,DailyBoroughSummary,4,TotalFare,"DECIMAL(12,2)",YES,NO,
+dbo,DailyBoroughSummary,5,UpdatedAt,DATETIME2(0),NO,NO,
+dbo,TripAnomaly,1,TripDate,DATE,NO,NO,
+dbo,TripAnomaly,2,TpepPickupDatetime,DATETIME2(0),NO,NO,
+dbo,TripAnomaly,3,PickupZip,INT,YES,NO,
+dbo,TripAnomaly,4,Reason,VARCHAR(30),NO,NO,SQL_Latin1_General_CP1_CI_AS
+dbo,Trips,1,TpepPickupDatetime,DATETIME2(0),NO,NO,
+dbo,Trips,2,TpepDropoffDatetime,DATETIME2(0),NO,NO,
+dbo,Trips,3,TripDistance,FLOAT,YES,NO,
+dbo,Trips,4,FareAmount,FLOAT,YES,NO,
+dbo,Trips,5,PickupZip,INT,YES,NO,
+dbo,Trips,6,DropoffZip,INT,YES,NO,

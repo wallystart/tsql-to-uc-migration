@@ -1,0 +1,11 @@
+TripDate,Borough,Trips,TotalFare
+2016-02-13,Brooklyn,3,35.00
+2016-02-13,Manhattan,41,455.50
+2016-02-13,Queens,2,50.00
+2016-02-15,Bronx,1,20.00
+2016-02-15,Brooklyn,2,64.00
+2016-02-15,Manhattan,28,300.50
+2016-02-15,Outside NYC,1,70.00
+2016-02-15,Queens,6,192.50
+2016-02-15,Staten Island,1,6.00
+2016-02-15,Unknown,1,15.00

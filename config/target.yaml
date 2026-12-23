@@ -1,0 +1,120 @@
+# ============================================================================
+# Target definition for the T-SQL to Unity Catalog migration.
+# The agent reads this file in Phase 1. The agent asks for each CHANGE_ME
+# value that the input needs. The agent does not guess these values.
+# If the start prompt has a different value, the start prompt wins. The agent
+# updates this file and config/decisions.md.
+# ============================================================================
+
+project:
+  name: CHANGE_ME                    # Example: sales-dw-migration
+  source_system: SQL Server          # Example: SQL Server 2019, Azure SQL Database
+  source_database: CHANGE_ME         # Example: SalesDW
+
+# ----------------------------------------------------------------------------
+# 1. Where the agent CREATES the target objects
+#    Maps each SQL Server <database>.<schema> to a UC <catalog>.<schema>.
+# ----------------------------------------------------------------------------
+object_mapping:
+  - source: CHANGE_ME.dbo            # <database>.<schema> in SQL Server
+    target: CHANGE_ME.CHANGE_ME      # <catalog>.<schema> in Unity Catalog
+
+sandbox_schema: CHANGE_ME            # <catalog>.<schema> for tests. The agent writes only here.
+volume_folder: null                  # /Volumes/<catalog>/<schema>/<volume>/<folder> with test data and expected results
+
+naming:
+  case: snake_case                   # snake_case | keep. UC stores identifiers in lowercase.
+  strip_prefixes: false              # true: remove vw_, fn_, usp_ from target names
+  renames: {}                        # Explicit names. These win over the rules above.
+  #   dbo.vw_OrderSummary: order_summary
+
+# ----------------------------------------------------------------------------
+# 2. Where the target objects READ FROM
+#    Each reference must resolve to a UC object. The agent uses this
+#    section first. If a reference is not here, the agent runs the
+#    discovery queries and asks you to confirm a candidate.
+# ----------------------------------------------------------------------------
+source_tables:
+  # delta      : the SQL Server tables exist as Delta tables in UC
+  # federation : a Lakehouse Federation foreign catalog reads SQL Server
+  # mixed      : both
+  strategy: CHANGE_ME
+  federation_catalog: null           # Foreign catalog name, if you use federation
+  search_catalogs: []                # Catalogs where the agent searches for candidates. Empty = all visible catalogs.
+  default_target: null               # Optional: <catalog>.<schema> where most source tables are
+  table_mapping: {}                  # Confirmed mappings. The agent adds lines here after you confirm.
+  #   dbo.Orders: dev_catalog.bronze.orders
+  column_mapping: {}                 # Confirmed column renames, per table
+  #   dbo.Orders: { OrderId: order_id, CustomerCode: customer_code }
+
+# ----------------------------------------------------------------------------
+# 3. Semantic rules. These change results. The data owner must approve them.
+# ----------------------------------------------------------------------------
+semantics:
+  # SQL Server collations are usually case-insensitive (_CI_).
+  # The Databricks default (UTF8_BINARY) is case-sensitive.
+  #   utf8_lcase : add COLLATE UTF8_LCASE to string comparisons
+  #   upper      : compare upper(a) = upper(b). GROUP BY upper(col), output min(col)
+  #   binary     : keep case-sensitive comparisons and flag each one
+  # The quick conversion uses utf8_lcase if this value is CHANGE_ME.
+  string_case_handling: CHANGE_ME
+  source_collation: SQL_Latin1_General_CP1_CI_AS
+
+  # SQL Server ignores trailing spaces in '=' ('A' = 'A  ' is true).
+  #   rtrim  : compare rtrim(a) = rtrim(b) on CHAR and padded columns
+  #   ignore : the data has no trailing spaces
+  trailing_spaces: rtrim
+
+  # DATETIME, DATETIME2 and SMALLDATETIME have no time zone.
+  #   timestamp_ntz (recommended) | timestamp
+  datetime_type: timestamp_ntz
+  source_server_timezone: CHANGE_ME  # Example: America/New_York. GETDATE() returns this local time.
+  session_timezone: UTC              # SET TIME ZONE for the tests and the comparison
+
+  datefirst: 7                       # SQL Server DATEFIRST. 7 = Sunday (US default).
+
+  # AVG of an INT column gives INT in T-SQL (cut toward zero). Databricks gives DOUBLE.
+  #   keep_int : CAST(avg(x) AS INT), same result as SQL Server
+  #   double   : keep the DOUBLE result (consumers see decimals)
+  integer_avg: CHANGE_ME
+
+# ----------------------------------------------------------------------------
+# 4. How the agent delivers each object type
+# ----------------------------------------------------------------------------
+delivery:
+  compute: sql_warehouse
+  features:                          # Set to false if the SQL warehouse does not support the feature
+    sql_scripting: true              # BEGIN...END, DECLARE, IF, WHILE, FOR
+    stored_procedures: true          # CREATE PROCEDURE (GA, DBR 17.0+ or Databricks SQL)
+    recursive_cte: true
+    atomic_blocks: false             # BEGIN ATOMIC (Preview, needs catalogManaged tables)
+    python_udfs: false
+
+  views:
+    default: view                    # view | materialized_view
+    materialized: []                 # Source views that must become materialized views
+
+  functions:
+    fallback: manual                 # For scalar UDFs that are not one expression: manual | python_udf
+    # Table-valued functions (TVF):
+    #   table_function       : SQL table function, called with SELECT * FROM fn(args)
+    #   procedure_with_table : procedure that writes a table, plus a view (see objects-and-procedural.md)
+    table_functions_as: table_function
+    table_functions_scope: all       # all | multi_statement (inline TVFs stay table functions)
+
+  procedures:
+    target: uc_procedure             # uc_procedure | notebook (SQL scripting notebook run as a job task)
+    read_only_as: table_function     # For procedures that only return a SELECT: view | table_function | keep_procedure
+
+  grants: []                         # Added to each target object
+  #   - principal: data-readers
+  #     privilege: SELECT            # SELECT for views. EXECUTE for functions and procedures.
+
+# ----------------------------------------------------------------------------
+# 5. Out of scope. The report lists these objects. The agent does not convert them.
+# ----------------------------------------------------------------------------
+out_of_scope:
+  - triggers
+  - CLR objects
+  - SQL Agent jobs
+  - linked-server queries (four-part names), unless a federation mapping exists

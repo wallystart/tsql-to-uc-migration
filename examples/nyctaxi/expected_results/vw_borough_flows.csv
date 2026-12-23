@@ -1,0 +1,16 @@
+PickupBorough,DropoffBorough,RouteCode,Trips,TotalFare
+Bronx,Manhattan,BRO>MAN,1,20.0
+Brooklyn,Brooklyn,BRO>BRO,17,162.0
+Brooklyn,Manhattan,BRO>MAN,5,82.0
+Brooklyn,Queens,BRO>QUE,1,52.0
+Manhattan,Bronx,MAN>BRO,7,156.0
+Manhattan,Brooklyn,MAN>BRO,38,854.0
+Manhattan,Manhattan,MAN>MAN,851,8195.0
+Manhattan,Outside NYC,MAN>OUT,5,210.0
+Manhattan,Queens,MAN>QUE,27,982.5
+Manhattan,Unknown,MAN>UNK,1,15.0
+Queens,Brooklyn,QUE>BRO,5,167.5
+Queens,Manhattan,QUE>MAN,33,1274.0
+Queens,Queens,QUE>QUE,17,328.5
+Staten Island,Staten Island,STA>STA,1,6.0
+Unknown,Manhattan,UNK>MAN,1,15.0

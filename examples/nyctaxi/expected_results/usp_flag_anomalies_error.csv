@@ -1,0 +1,2 @@
+ErrorType,Message
+OperationalError,FromDay must be before or equal to ToDay
